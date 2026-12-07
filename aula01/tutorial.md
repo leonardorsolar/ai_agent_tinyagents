@@ -1,5 +1,7 @@
 # Aula 01: O agente é uma função
 
+Uma função. Um HTTP POST.
+
 Nesta aula você vai escrever um programa em Python que envia uma pergunta para um modelo de IA e mostra a resposta. Depois, vai transformar essa chamada em um agente e continuar a conversa com uma segunda pergunta.
 
 **Ao final, você vai saber:**
