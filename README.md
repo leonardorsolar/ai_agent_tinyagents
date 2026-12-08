@@ -21,7 +21,7 @@ De uma simples chamada de função até uma estrutura completa de agentes, você
 |---|---|---|---|
 | 01 | [A Função Agente](https://tinyagents.dev/lesson/agent-function) | Cada mensagem do ChatGPT é um único HTTP POST. Isso é tudo o que um agente é. | [Aula 01](aula01/tutorial.md) |
 | 02 | [Ferramentas = Dicionário](https://tinyagents.dev/lesson/tools) | Quando o ChatGPT diz "Usou o navegador", é isto que está acontecendo. | [Aula 02](aula02/tutorial.md) |
-| 03 | [O Loop do Agente](https://tinyagents.dev/lesson/agent-loop) | O Claude pesquisa arquivos, depois lê, e depois pesquisa novamente. Esse é o loop. | Ainda não disponível |
+| 03 | [O Loop do Agente](https://tinyagents.dev/lesson/agent-loop) | O Claude pesquisa arquivos, depois lê, e depois pesquisa novamente. Esse é o loop. | [Aula 03](aula03/tutorial.md) |
 | 04 | [Conversa = Lista de Mensagens](https://tinyagents.dev/lesson/conversation) | Por que o ChatGPT se lembra da sua última mensagem, e por que um "Novo chat" a esquece. | Ainda não disponível |
 | 05 | [Estado = Dicionário](https://tinyagents.dev/lesson/state) | Como o Claude mostra "Pesquisou 5 arquivos": registro estruturado junto com o chat. | Ainda não disponível |
 | 06 | [Memória entre Execuções](https://tinyagents.dev/lesson/memory) | A memória do ChatGPT sabe seu nome em diferentes conversas. Veja como. | Ainda não disponível |
@@ -72,6 +72,14 @@ Depois, execute:
 python3 aula02/agent.py
 ```
 
+### 4. Execute a Aula 03
+
+A chave também fica em um arquivo. Crie o `aula03/.env` com a mesma linha da Aula 02 e execute:
+
+```bash
+python3 aula03/agent.py
+```
+
 Ao terminar, use `deactivate` para sair do ambiente virtual.
 
 ### No Windows (PowerShell)
@@ -98,3 +106,8 @@ $env:OPENROUTER_API_KEY="sua-chave"
 
 - [tutorial.md](aula02/tutorial.md): o passo a passo da aula.
 - [agent.py](aula02/agent.py): o agente que usa ferramentas.
+
+## Arquivos da Aula 03
+
+- [tutorial.md](aula03/tutorial.md): o passo a passo da aula.
+- [agent.py](aula03/agent.py): o agente que usa ferramentas em várias etapas, até concluir a tarefa.
