@@ -70,16 +70,36 @@ python3 -m pip install requests
 
 No Windows, use `python` no lugar de `python3`.
 
+3. No mesmo terminal, guarde sua chave em uma **variável de ambiente**, trocando `sua-chave` pela chave do Passo 1.
+
+No Linux ou no macOS:
+
+```bash
+export OPENROUTER_API_KEY="sua-chave"
+```
+
+No Windows (PowerShell):
+
+```powershell
+$env:OPENROUTER_API_KEY="sua-chave"
+```
+
+Uma variável de ambiente é um valor que fica no terminal, fora do código. Assim, você pode compartilhar o `agent.py` sem expor a chave.
+
+> **Atenção:** a variável só vale para o terminal em que foi definida. Se você fechar esse terminal ou abrir outro, execute o comando de novo.
+
 ## Passo 4: Envie sua primeira instrução
 
 O site mostra um exemplo pronto com duas chamadas. Aqui vamos usar uma versão organizada na função `ask_llm` ("pergunte ao LLM") e começar com uma chamada só.
 
-Cole este código no `agent.py` e troque `sk-or-v1-...` pela sua chave:
+Cole este código no `agent.py`. Não escreva a chave nele: o programa vai buscá-la na variável que você definiu no Passo 3.
 
 ```python
+import os
+
 import requests
 
-OPENROUTER_API_KEY = "sk-or-v1-..."
+OPENROUTER_API_KEY = os.environ["OPENROUTER_API_KEY"]
 URL = "https://openrouter.ai/api/v1/chat/completions"
 MODELO = "nvidia/nemotron-3.5-super-vl:free"
 
@@ -107,7 +127,7 @@ resposta1 = ask_llm(mensagens)
 print("Resposta 1:", resposta1["content"])
 ```
 
-Salve o arquivo e execute no terminal:
+Salve o arquivo e execute no mesmo terminal do Passo 3:
 
 ```bash
 python3 agent.py
@@ -123,6 +143,7 @@ Resposta 1: A palavra "strawberry" tem 3 letras "r".
 
 | Trecho | O que faz |
 |---|---|
+| `os.environ["OPENROUTER_API_KEY"]` | Lê a chave da variável de ambiente. |
 | `ask_llm(mensagens)` | Recebe a lista de mensagens, envia ao LLM e devolve a mensagem dele. |
 | `requests.post(...)` | Envia os dados para a API. |
 | `Authorization` | Apresenta sua chave. O `f` antes das aspas coloca o valor da variável dentro do texto. |
@@ -234,7 +255,8 @@ O campo `reasoning_details` contém o raciocínio do modelo. Devolvemos esse cam
 | Erro | Causa provável | O que fazer |
 |---|---|---|
 | `ModuleNotFoundError: requests` | A biblioteca não foi instalada. | Repita a instalação do Passo 3. |
-| `401` | A chave está errada ou expirou. | Confira a chave. A desta aula vale só 1 dia. |
+| `KeyError: 'OPENROUTER_API_KEY'` | A chave não foi definida neste terminal. | Repita o item 3 do Passo 3 e execute de novo no mesmo terminal. |
+| `401` | A chave está errada ou expirou. | Confira a chave e defina a variável de novo. A desta aula vale só 1 dia. |
 | `404` | O modelo não está disponível. | Escolha outro modelo `:free` no Passo 2. |
 | `429` | Muitas chamadas em pouco tempo. | Espere um pouco e tente de novo, ou troque de modelo. |
 
@@ -248,5 +270,5 @@ O campo `reasoning_details` contém o raciocínio do modelo. Devolvemos esse cam
 
 - `ask_llm` envia mensagens para o LLM; `agent` é a camada fina por cima dela: entra texto, sai texto.
 - A mensagem de sistema muda o comportamento do agente para a mesma pergunta.
-- A chave de API identifica você e deve ficar em segredo.
+- A chave de API identifica você e deve ficar em segredo, em uma variável de ambiente, fora do código.
 - A memória da conversa é a lista de mensagens que você reenvia a cada chamada.

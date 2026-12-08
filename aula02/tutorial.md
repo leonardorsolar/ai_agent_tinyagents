@@ -1,16 +1,18 @@
 # Aula 02: Ferramentas são um dicionário
 
 Um dicionário de funções. Uma linha para chamar a função certa.
+https://tinyagents.dev/lesson/tools
 
 Na [Aula 01](../aula01/tutorial.md), o agente só conversava. Agora ele vai usar ferramentas: o modelo escolhe uma função, e o seu código a executa.
 
 **Ao final, você vai saber:**
 
+- guardar a chave de API em um arquivo `.env`;
 - guardar ferramentas em um dicionário;
 - descrever essas ferramentas para o LLM;
 - executar a ferramenta que o modelo pedir.
 
-**Você vai precisar de:** a chave de API e a biblioteca `requests` da Aula 01. A chave daquela aula vale só 1 dia: se expirou, [crie outra](../aula01/tutorial.md#passo-1-crie-sua-chave-de-api).
+**Você vai precisar de:** Python 3 e a chave de API da Aula 01. A chave daquela aula vale só 1 dia: se expirou, [crie outra](../aula01/tutorial.md#passo-1-crie-sua-chave-de-api).
 
 **Lição de referência:** [Tools = Dict](https://tinyagents.dev/lesson/tools) (em inglês)
 
@@ -24,7 +26,40 @@ pergunta  →  LLM  →  pedido: add(a=10, b=5)  →  seu código executa  →  
 
 É o que acontece quando o ChatGPT ou o Claude pesquisa na web: o modelo pede a pesquisa, e um programa a realiza.
 
-## Passo 1: Crie o dicionário de ferramentas
+## Passo 1: Guarde a chave em um arquivo `.env`
+
+Na Aula 01, você definia a chave de novo a cada terminal aberto. Agora ela vai ficar em um arquivo chamado `.env`, que o programa lê sozinho.
+
+1. Na pasta `aula02`, crie um arquivo com o nome exato `.env` (começa com ponto e não tem `.txt` no final).
+2. Escreva nele uma única linha, trocando `sua-chave` pela sua chave, e salve:
+
+```text
+OPENROUTER_API_KEY=sua-chave
+```
+
+3. No terminal, dentro da pasta `aula02`, crie um **ambiente virtual**, ative-o e instale as bibliotecas. Ele é uma pasta com as bibliotecas só deste projeto.
+
+No Linux ou no macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install requests python-dotenv
+```
+
+No Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install requests python-dotenv
+```
+
+Quando o ambiente está ativo, `(.venv)` aparece no começo da linha do terminal. Ao abrir outro terminal, repita só o segundo comando. A biblioteca `python-dotenv` é a que lê o arquivo `.env`.
+
+> **Atenção:** o `.env` contém sua chave, então não o envie para o GitHub. Neste repositório, o arquivo `.gitignore` já faz o Git ignorá-lo. Em um projeto seu, crie um `.gitignore` com a linha `.env` antes do primeiro commit.
+
+## Passo 2: Crie o dicionário de ferramentas
 
 Na pasta `aula02`, crie o arquivo `agent.py` e cole:
 
@@ -33,6 +68,9 @@ import json
 import os
 
 import requests
+from dotenv import load_dotenv
+
+load_dotenv()
 
 OPENROUTER_API_KEY = os.environ["OPENROUTER_API_KEY"]
 URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -46,9 +84,17 @@ tools = {
 
 Cada nome aponta para uma função: `add` soma dois números e `upper` deixa um texto em maiúsculas. `lambda` é um jeito curto de escrever uma função em uma linha.
 
-A chave agora vem de uma variável de ambiente, para não ficar escrita no código. Você vai defini-la no Passo 5.
+`load_dotenv()` lê o `.env` e cria as variáveis de ambiente. Por isso, ela vem antes de `os.environ["OPENROUTER_API_KEY"]`, que busca a chave.
 
-## Passo 2: Descreva as ferramentas para o LLM
+> **Já tinha criado o `agent.py` sem o `.env`?** Não precisa recomeçar. Acrescente só estas linhas logo depois de `import requests`:
+>
+> ```python
+> from dotenv import load_dotenv
+>
+> load_dotenv()
+> ```
+
+## Passo 3: Descreva as ferramentas para o LLM
 
 O modelo não vê o seu código. Ele precisa de uma descrição de cada ferramenta, em um formato chamado **JSON Schema**. Cole no final do arquivo:
 
@@ -82,7 +128,7 @@ TOOL_DEFS = [
 | `properties` | Quais argumentos ela recebe e o tipo de cada um. |
 | `required` | Quais argumentos são obrigatórios. |
 
-## Passo 3: Envie as descrições na chamada
+## Passo 4: Envie as descrições na chamada
 
 A função `ask_llm` é a mesma da Aula 01, com uma linha nova: `"tools": TOOL_DEFS`. Cole no final do arquivo:
 
@@ -111,7 +157,7 @@ Quando o modelo quer uma ferramenta, a mensagem dele traz o campo `tool_calls`, 
 
 Repare que `arguments` é um texto. Por isso vamos usar `json.loads`, que o transforma em um dicionário do Python.
 
-## Passo 4: Execute a ferramenta pedida
+## Passo 5: Execute a ferramenta pedida
 
 Cole no final do arquivo:
 
@@ -151,21 +197,15 @@ A linha mais importante é `tools[nome](**args)`:
 
 Com o pedido do exemplo, ela equivale a `add(a=10, b=5)`.
 
-## Passo 5: Execute
+## Passo 6: Execute
 
-No terminal, dentro da pasta `aula02`, defina a chave e rode o programa:
+No terminal, dentro da pasta `aula02` e com o ambiente virtual ativo, rode o programa (no Windows, use `python`):
 
 ```bash
-export OPENROUTER_API_KEY="sua-chave"
 python3 agent.py
 ```
 
-No Windows (PowerShell), use:
-
-```powershell
-$env:OPENROUTER_API_KEY="sua-chave"
-python agent.py
-```
+Não é preciso usar `export`: a chave vem do `.env`.
 
 O resultado deve ser parecido com:
 
@@ -185,11 +225,15 @@ Na primeira pergunta, o modelo pediu uma ferramenta. Na segunda, respondeu diret
 
 | Erro | Causa provável | O que fazer |
 |---|---|---|
-| `KeyError: 'OPENROUTER_API_KEY'` | A chave não foi definida neste terminal. | Repita o primeiro comando do Passo 5. |
+| `ensurepip is not available` ao criar o `.venv` | Falta o `venv` no Ubuntu ou no Debian. | Execute `sudo apt install python3-venv` e repita o item 3 do Passo 1. |
+| `externally-managed-environment` | O ambiente virtual não está ativo. | Ative-o com o segundo comando do item 3 do Passo 1 e instale de novo. |
+| `ModuleNotFoundError: No module named 'dotenv'` | O ambiente virtual não está ativo ou falta a biblioteca. | Ative o ambiente e repita a instalação do Passo 1. O nome é `python-dotenv`, não `dotenv`. |
+| `KeyError: 'OPENROUTER_API_KEY'` | O programa não encontrou a chave no `.env`. | Confira se o arquivo está salvo na pasta `aula02`, se o nome é `.env` e se `load_dotenv()` vem antes de `os.environ`. |
+| `401`, mesmo com a chave certa no `.env` | O terminal ainda tem a chave antiga da Aula 01, e ela tem prioridade sobre o `.env`. | Abra um terminal novo e execute de novo. |
 | `404` | O modelo não está disponível ou não aceita ferramentas. | Escolha outro modelo `:free` que aceite ferramentas (`tools`). |
 | O modelo nunca pede a ferramenta | Ele preferiu responder direto. | Peça de forma clara: "Use a ferramenta add para somar 10 e 5". |
 
-Para os erros `401` e `429`, veja a [tabela da Aula 01](../aula01/tutorial.md#se-algo-der-errado).
+Para outros casos de `401` e para o erro `429`, veja a [tabela da Aula 01](../aula01/tutorial.md#se-algo-der-errado).
 
 ## Pratique
 
@@ -199,7 +243,57 @@ Para os erros `401` e `429`, veja a [tabela da Aula 01](../aula01/tutorial.md#se
 
 ## Resumo
 
+- A chave fica no `.env`, fora do código e do Git; `load_dotenv()` a carrega.
 - Ferramentas são funções guardadas em um dicionário.
 - `TOOL_DEFS` conta ao modelo quais ferramentas existem e o que cada uma recebe.
 - O modelo pede; o seu código executa com `tools[nome](**args)`.
 - Este agente executa só uma ferramenta por pergunta e não devolve o resultado ao modelo. Na próxima lição, [O Loop do Agente](https://tinyagents.dev/lesson/agent-loop) (em inglês), ele poderá usar várias em sequência.
+
+
+## **. Comparando os dois comportamentos**
+
+**Exemplo 1 — Com utilização de ferramenta**
+
+Usuário
+
+Some 10 e 5
+
+LLM identifica necessidade de ferramenta
+
+**Tool: add(10, 5)**
+
+Executa a função Python.
+
+**Resultado: 15**
+
+**Exemplo 2 — Sem utilização de ferramenta**
+
+Usuário
+
+O que é Python?
+
+LLM interpreta a pergunta
+
+**Resposta direta do LLM**
+
+Python é uma linguagem de programação...
+
+## **. E o que significa Reasoning?**
+
+Você também encontrou este campo:
+
+```
+'reasoning': 'The user says "Some 10 e 5"...'
+```
+
+É um campo de raciocínio retornado pelo modelo.
+
+Ele apresenta informações sobre a decisão do modelo, por exemplo:
+
+- Entendeu que o usuário queria realizar uma soma.
+- Identificou a ferramenta `add`.
+- Preparou os argumentos `a=10` e `b=5`.
+
+Já `reasoning_details` contém detalhes estruturados desse conteúdo.
+
+Importante: esses campos dependem do modelo e do provedor. Não são necessários para executar o agente e não devem ser tratados como uma explicação completa ou fiel de todo o raciocínio interno do modelo.
