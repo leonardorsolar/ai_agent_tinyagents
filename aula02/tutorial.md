@@ -221,6 +221,16 @@ Na primeira pergunta, o modelo pediu uma ferramenta. Na segunda, respondeu diret
 
 > **E os frameworks?** O `@tool` do LangChain e o registro de ferramentas do CrewAI montam essas mesmas peças para você: as funções e suas descrições.
 
+### Ao terminar, desative o ambiente virtual
+
+No mesmo terminal, execute (o comando é igual no Linux, no macOS e no Windows):
+
+```bash
+deactivate
+```
+
+O `(.venv)` some do começo da linha, e o terminal volta a usar o Python do sistema. Nada é apagado: para usar o ambiente de novo, ative-o com o segundo comando do item 3 do Passo 1.
+
 ## Se algo der errado
 
 | Erro | Causa provável | O que fazer |
