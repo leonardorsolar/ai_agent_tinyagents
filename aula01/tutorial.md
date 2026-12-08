@@ -24,6 +24,15 @@ Um agente de IA começa com uma função: ela recebe um texto, envia para um LLM
 sua pergunta  →  função em Python  →  LLM (pela internet)  →  resposta
 ```
 
+No código desta aula, a função se chama `agent()`, e o envio ao LLM é um HTTP POST para um endereço que termina em `/completions`:
+
+```mermaid
+flowchart LR
+    M("Sua mensagem") --> A("agent()")
+    A --> P("POST /completions")
+    P --> R("Resposta")
+```
+
 Quatro termos que vão aparecer bastante:
 
 | Termo | O que é |

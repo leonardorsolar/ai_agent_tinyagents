@@ -26,6 +26,18 @@ pergunta  →  LLM  →  pedido: add(a=10, b=5)  →  seu código executa  →  
 
 É o que acontece quando o ChatGPT ou o Claude pesquisa na web: o modelo pede a pesquisa, e um programa a realiza.
 
+Nem toda pergunta precisa de ferramenta. O agente verifica se a resposta do modelo traz um pedido, no campo `tool_calls`, e segue um de dois caminhos:
+
+```mermaid
+flowchart LR
+    U(Usuário) --> A(Agente)
+    A --> L(LLM + ferramentas)
+    L --> D{tool_calls?}
+    D -->|sim| F(Executa a ferramenta)
+    F --> R(Resultado)
+    D -->|não| T(Resposta em texto)
+```
+
 ## Passo 1: Guarde a chave em um arquivo `.env`
 
 Na Aula 01, você definia a chave de novo a cada terminal aberto. Agora ela vai ficar em um arquivo chamado `.env`, que o programa lê sozinho.
