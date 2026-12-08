@@ -20,7 +20,7 @@ De uma simples chamada de função até uma estrutura completa de agentes, você
 | Nº | Lição (original em inglês) | Sobre o que é | Aula em português |
 |---|---|---|---|
 | 01 | [A Função Agente](https://tinyagents.dev/lesson/agent-function) | Cada mensagem do ChatGPT é um único HTTP POST. Isso é tudo o que um agente é. | [Aula 01](aula01/tutorial.md) |
-| 02 | [Ferramentas = Dicionário](https://tinyagents.dev/lesson/tools) | Quando o ChatGPT diz "Usou o navegador", é isto que está acontecendo. | Ainda não disponível |
+| 02 | [Ferramentas = Dicionário](https://tinyagents.dev/lesson/tools) | Quando o ChatGPT diz "Usou o navegador", é isto que está acontecendo. | [Aula 02](aula02/tutorial.md) |
 | 03 | [O Loop do Agente](https://tinyagents.dev/lesson/agent-loop) | O Claude pesquisa arquivos, depois lê, e depois pesquisa novamente. Esse é o loop. | Ainda não disponível |
 | 04 | [Conversa = Lista de Mensagens](https://tinyagents.dev/lesson/conversation) | Por que o ChatGPT se lembra da sua última mensagem, e por que um "Novo chat" a esquece. | Ainda não disponível |
 | 05 | [Estado = Dicionário](https://tinyagents.dev/lesson/state) | Como o Claude mostra "Pesquisou 5 arquivos": registro estruturado junto com o chat. | Ainda não disponível |
@@ -35,19 +35,54 @@ Diferente do original, aqui o código roda no seu computador e usa um modelo gra
 
 Você precisa de Python 3 e de uma chave de API do OpenRouter. O [passo 1 da Aula 01](aula01/tutorial.md#passo-1-crie-sua-chave-de-api) mostra como criar a chave.
 
-Os comandos abaixo são para Linux e macOS:
+Os comandos abaixo são para Linux e macOS. Veja as [diferenças no Windows](#no-windows-powershell).
+
+### 1. Prepare o projeto
+
+Baixe o código, crie um ambiente virtual e instale as bibliotecas:
 
 ```bash
 git clone https://github.com/leonardorsolar/ai_agent_tinyagents.git
 cd ai_agent_tinyagents
-python3 -m pip install requests
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install requests python-dotenv
+```
+
+### 2. Execute a Aula 01
+
+A chave fica em uma variável de ambiente, que vale só para o terminal atual:
+
+```bash
 export OPENROUTER_API_KEY="sua-chave"
 python3 aula01/agent.py
 ```
 
-No Windows (PowerShell), use `python` no lugar de `python3` e defina a chave assim:
+### 3. Execute a Aula 02
+
+A chave fica em um arquivo. Crie o `aula02/.env` com esta linha:
+
+```text
+OPENROUTER_API_KEY=sua-chave
+```
+
+Depois, execute:
+
+```bash
+python3 aula02/agent.py
+```
+
+Ao terminar, use `deactivate` para sair do ambiente virtual.
+
+### No Windows (PowerShell)
+
+Use `python` no lugar de `python3` e troque estes dois comandos:
 
 ```powershell
+# Ativar o ambiente virtual
+.venv\Scripts\Activate.ps1
+
+# Definir a chave da Aula 01
 $env:OPENROUTER_API_KEY="sua-chave"
 ```
 
@@ -58,3 +93,8 @@ $env:OPENROUTER_API_KEY="sua-chave"
 - [tutorial.md](aula01/tutorial.md): o passo a passo da aula.
 - [llm.py](aula01/llm.py): uma chamada simples ao modelo.
 - [agent.py](aula01/agent.py): a mesma chamada transformada em um agente.
+
+## Arquivos da Aula 02
+
+- [tutorial.md](aula02/tutorial.md): o passo a passo da aula.
+- [agent.py](aula02/agent.py): o agente que usa ferramentas.
