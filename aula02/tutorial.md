@@ -307,3 +307,181 @@ Ele apresenta informações sobre a decisão do modelo, por exemplo:
 Já `reasoning_details` contém detalhes estruturados desse conteúdo.
 
 Importante: esses campos dependem do modelo e do provedor. Não são necessários para executar o agente e não devem ser tratados como uma explicação completa ou fiel de todo o raciocínio interno do modelo.
+
+Um **dicionário em Python** é uma estrutura utilizada para armazenar informações organizadas em pares de **chave e valor**.
+
+Pense nele como uma agenda telefônica: você procura pelo nome (chave) e encontra o telefone (valor).
+
+## **1. Como funciona um dicionário?**
+
+Em Python, utilizamos `{}` para criar um dicionário.
+
+```
+pessoa = {    "nome": "Leonardo",    "idade": 49,    "profissao": "Professor"}
+```
+
+Observe:
+
+| Chave (key)   | Valor (value) |
+| ------------- | ------------- |
+| `"nome"`      | `"Leonardo"`  |
+| `"idade"`     | `49`          |
+| `"profissao"` | `"Professor"` |
+
+Para acessar uma informação:
+
+```
+print(pessoa["nome"])
+```
+
+Resultado:
+
+```
+Leonardo
+```
+
+## **2. O que é um dicionário de funções chamáveis?**
+
+Agora vamos entender seu exemplo.
+
+```
+tools = {    "add": lambda a, b: a + b,    "upper": lambda text: text.upper(),}
+```
+
+Aqui temos um dicionário chamado `tools`.
+
+Mas existe uma diferença importante: **os valores desse dicionário são funções que podem ser executadas!**
+
+Vamos separar:
+
+| Chave     | Função armazenada                         |
+| --------- | ----------------------------------------- |
+| `"add"`   | Soma dois números.                        |
+| `"upper"` | Transforma um texto em letras maiúsculas. |
+
+### **3. O que é lambda?**
+
+`lambda` é uma maneira curta de criar uma função em Python.
+
+Por exemplo, esta função:
+
+```
+def add(a, b):    return a + b
+```
+
+Pode ser escrita assim:
+
+```
+add = lambda a, b: a + b
+```
+
+As duas fazem a mesma operação.
+
+Veja outro exemplo:
+
+```
+upper = lambda text: text.upper()
+```
+
+Se executarmos:
+
+```
+print(upper("olá mundo"))
+```
+
+Resultado:
+
+```
+OLÁ MUNDO
+```
+
+## **4. Como executar as funções dentro do dicionário?**
+
+Observe:
+
+```
+tools = {    "add": lambda a, b: a + b,    "upper": lambda text: text.upper(),}resultado1 = tools["add"](10, 5)resultado2 = tools["upper"]("olá mundo")print(resultado1)print(resultado2)
+```
+
+Resultado:
+
+```
+15
+OLÁ MUNDO
+```
+
+Entenda esta expressão:
+
+```
+tools["add"](10, 5)
+```
+
+Ela significa:
+
+1. Procure no dicionário `tools` a chave `"add"`.
+2. Encontre a função associada a essa chave.
+3. Execute a função passando os valores `10` e `5`.
+4. Receba o resultado `15`.
+
+## **5. Como isso funciona em um agente de IA?**
+
+Essa é a parte mais importante para seu estudo de agentes.
+
+Imagine que você tenha estas ferramentas:
+
+```
+tools = {    "add": lambda a, b: a + b,    "upper": lambda text: text.upper(),}
+```
+
+O usuário faz uma solicitação:
+
+**Usuário**
+
+Some 10 e 5.
+
+**LLM (modelo de IA)**
+
+Identifica que precisa utilizar a ferramenta `add`.
+
+**Dicionário&#x20;**`tools`
+
+Localiza a função associada à chave `"add"`.
+
+**Execução da função**
+
+`tools["add"](10, 5)`
+
+**Resultado**
+
+# **15**
+
+### **6. E o que significa função, método de classe e qualquer coisa chamável?**
+
+O texto que você apresentou diz que diferentes tipos de objetos podem ser armazenados no dicionário, desde que possam ser executados como funções.
+
+- **Função:** uma função criada com `def` ou `lambda`.
+- **Método de classe/instância:** uma função definida dentro de uma classe e acessada por um objeto.
+- **Callable (chamável):** qualquer objeto Python que pode ser executado usando parênteses `()`.
+
+Por exemplo:
+
+```
+class Calculadora:    def somar(self, a, b):        return a + bcalc = Calculadora()tools = {    "add": lambda a, b: a + b,    "somar": calc.somar}print(tools["add"](10, 5))print(tools["somar"](20, 30))
+```
+
+Resultado:
+
+```
+15
+50
+```
+
+**Para guardar na memória:**
+
+- Dicionário é uma estrutura de dados que guarda pares de chave e valor.
+- Lambda é uma maneira curta de criar funções.
+- `tools` é um dicionário que organiza as ferramentas disponíveis.
+- O agente de IA escolhe qual ferramenta deseja utilizar.
+- O Python executa a função e devolve o resultado.
+
+**Uma distinção importante:** o LLM não executa diretamente o código Python. Ele solicita uma ferramenta, e o seu programa Python identifica essa solicitação e executa a função correspondente.
